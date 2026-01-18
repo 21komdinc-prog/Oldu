@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#128C7E">
+    <meta name="description" content="Yevmiye takip uygulaması - Çalışma günlerinizi ve kazançlarınızı takip edin">
+    <title>Yevmiye Takip</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #128C7E;
+            --primary-dark: #075E54;
+            --primary-light: #25D366;
+            --bg: #f0f2f5;
+            --card: #FFFFFF;
+            --text: #111b21;
+            --text-secondary: #667781;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+            --radius: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 20px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header-title h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Quote Section */
+        .quote-section {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quote-section::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            font-size: 80px;
+            opacity: 0.2;
+            font-family: Georgia, serif;
+        }
+
+        .quote-text {
+            font-size: 16px;
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quote-source {
+            font-size: 13px;
+            opacity: 0.9;
+            text-align: right;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card.main {
+            grid-column: span 2;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+        }
+
+        .stat-card.main .stat-value {
+            color: white;
+        }
+
+        .stat-card.main .stat-label {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-value.negative {
+            color: var(--danger);
+        }
+
+        /* Calendar Section */
+        .calendar-section {
+            background: var(--card);
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--primary);
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: var(--bg);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .month-title {
+            font-size: 16px;
+            font-weight: 600;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .day-name {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 8px 4px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--bg);
+            position: relative;
+        }
+
+        .day:hover {
+            transform: scale(1.1);
+        }
+
+        .day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .day.today {
+            border: 2px solid var(--primary);
+        }
+
+        .day.weekend {
+            color: var(--text-secondary);
+        }
+
+        .day.worked {
+            background: var(--primary-light);
+            color: white;
+            font-weight: 600;
+        }
+
+        .day.worked.today {
+            border: 2px solid white;
+        }
+
+        .day.has-advance::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 5px;
+            height: 5px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+        /* Settings Section */
+        .settings-section {
+            background: var(--card);
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .settings-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-title svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--primary);
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--bg);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Advances List */
+        .advances-section {
+            background: var(--card);
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .advances-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .advances-title svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--danger);
+        }
+
+        .advance-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .advance-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .advance-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--danger);
+        }
+
+        .advance-info {
+            flex: 1;
+        }
+
+        .advance-desc {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .advance-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .advance-amount {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--danger);
+            margin-right: 12px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            color: var(--danger);
+        }
+
+        .delete-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            fill: var(--text-secondary);
+            opacity: 0.5;
+            margin-bottom: 12px;
+        }
+
+        /* FAB Menu */
+        .fab-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+        }
+
+        .fab {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            background: var(--primary-dark);
+        }
+
+        .fab svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+
+        .fab-menu {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .fab-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .fab-item {
+            background: var(--card);
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .fab-item:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .fab-item svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .fab-item.work svg { fill: var(--primary-light); }
+        .fab-item.advance svg { fill: var(--danger); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--text);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .header { padding: 16px; }
+            .container { padding: 12px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .stat-card.main { grid-column: span 1; }
+            .calendar-section, .settings-section, .advances-section { padding: 16px; }
+            .fab-container { bottom: 16px; right: 16px; }
+            .fab { width: 56px; height: 56px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            </div>
+            <h1>Yevmiye Takip</h1>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Quote Section -->
+        <div class="quote-section" id="quoteSection">
+            <div class="quote-text" id="quoteText">"İnsanın kazancı, kendi emeğinin karşılığıdır."</div>
+            <div class="quote-source" id="quoteSource">Hadis-i Şerif</div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card main">
+                <div class="stat-label">Kalan Kazanç (Net)</div>
+                <div class="stat-value" id="netEarnings">₺0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Toplam Kazanç</div>
+                <div class="stat-value" id="totalEarnings">₺0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Toplam Avans</div>
+                <div class="stat-value negative" id="totalAdvances">₺0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Çalışılan Gün</div>
+                <div class="stat-value" id="workedDays">0</div>
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div class="calendar-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/></svg>
+                    Çalışma Takvimi
+                </div>
+                <div class="month-nav">
+                    <button class="nav-btn" onclick="changeMonth(-1)">
+                        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    </button>
+                    <span class="month-title" id="monthTitle">Ocak 2025</span>
+                    <button class="nav-btn" onclick="changeMonth(1)">
+                        <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="calendar-days" id="calendarDays"></div>
+        </div>
+
+        <!-- Advances List -->
+        <div class="advances-section">
+            <div class="advances-title">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z"/></svg>
+                Avanslar
+            </div>
+            <div id="advancesList"></div>
+        </div>
+
+        <!-- Settings Section -->
+        <div class="settings-section">
+            <div class="settings-title">
+                <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                Ayarlar
+            </div>
+            <div class="input-group">
+                <label class="input-label">Günlük Yevmiye (₺)</label>
+                <input type="number" class="input-field" id="dailyWageInput" placeholder="0.00" step="0.01" min="0">
+            </div>
+            <button class="btn btn-primary" onclick="saveDailyWage()">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                Kaydet
+            </button>
+        </div>
+    </main>
+
+    <!-- FAB -->
+    <div class="fab-container">
+        <div class="fab-menu" id="fabMenu">
+            <div class="fab-item work" onclick="showWorkModal()">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                <span>Çalışma Ekle</span>
+            </div>
+            <div class="fab-item advance" onclick="showAdvanceModal()">
+                <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+                <span>Avans Ekle</span>
+            </div>
+        </div>
+        <button class="fab" id="fabBtn" onclick="toggleFabMenu()">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        </button>
+    </div>
+
+    <!-- Work Modal -->
+    <div class="modal-overlay" id="workModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Çalışma Günü Ekle</h3>
+                <button class="modal-close" onclick="closeModal('workModal')">&times;</button>
+            </div>
+            <form onsubmit="addWorkDay(event)">
+                <div class="input-group">
+                    <label class="input-label">Tarih</label>
+                    <input type="date" class="input-field" id="workDate" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Not (Opsiyonel)</label>
+                    <input type="text" class="input-field" id="workNote" placeholder="Çalışma notu...">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    Ekle
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Advance Modal -->
+    <div class="modal-overlay" id="advanceModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Avans Ekle</h3>
+                <button class="modal-close" onclick="closeModal('advanceModal')">&times;</button>
+            </div>
+            <form onsubmit="addAdvance(event)">
+                <div class="input-group">
+                    <label class="input-label">Miktar (₺)</label>
+                    <input type="number" class="input-field" id="advanceAmount" placeholder="0.00" step="0.01" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Tarih</label>
+                    <input type="date" class="input-field" id="advanceDate" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Açıklama</label>
+                    <input type="text" class="input-field" id="advanceDesc" placeholder="Avans açıklaması...">
+                </div>
+                <button type="submit" class="btn btn-danger">
+                    <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+                    Avans Ekle
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Quotes Array
+        const quotes = [
+            { text: "Kim bir Müslüman'ın dünyaki bir ihtiyacını giderecek olursa, Allah onun ahiretteki ihtiyaçlarını görür.", source: "Hadis-i Şerif" },
+            { text: "Emek, hayatın en değerli anahtarıdır.", source: "Hz. Ali (R.A.)" },
+            { text: "Allah'ın rızası, helal kazançtadır.", source: "Hadith" },
+            { text: "Çalışan elin bereketi, çalışmayan elin hasadı olmaz.", source: "Türk Atasözü" },
+            { text: "Kim sabahleyin çalışmaya giderse, akşamına rızık bulmuş demektir.", source: "Hadisi Şerif" },
+            { text: "Biliniz ki, gerçek zenginlik az ile yetinmektir.", source: "Hz. Peygamber (S.A.V.)" },
+            { text: "Eli açık olan, cömert olan kazançlıdır.", source: "Hadisi Şerif" },
+            { text: "Çalışmak, ibadettir.", source: "İslami Öğreti" },
+            { text: "Kul bir lokma, bir hırka ile ahirete hazırlanır.", source: "Mevlana" },
+            { text: "Yarınki kazancı, bugünkü emeğinle güvence altına al.", source: "Öğüt" }
+        ];
+
+        // State
+        let currentDate = new Date();
+        let currentYear = currentDate.getFullYear();
+        let currentMonth = currentDate.getMonth();
+        let dailyWage = parseFloat(localStorage.getItem('dailyWage')) || 0;
+        let workData = JSON.parse(localStorage.getItem('workData')) || {};
+        let advances = JSON.parse(localStorage.getItem('advances')) || [];
+
+        const monthNames = [
+            'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+            'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            showRandomQuote();
+            loadData();
+            renderCalendar();
+            updateStats();
+            renderAdvances();
+            setDefaultDates();
+            document.getElementById('dailyWageInput').value = dailyWage || '';
+        });
+
+        // Show random quote
+        function showRandomQuote() {
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quoteText').textContent = `"${quote.text}"`;
+            document.getElementById('quoteSource').textContent = quote.source;
+        }
+
+        // Load/Save data
+        function loadData() {
+            workData = JSON.parse(localStorage.getItem('workData')) || {};
+            advances = JSON.parse(localStorage.getItem('advances')) || [];
+            dailyWage = parseFloat(localStorage.getItem('dailyWage')) || 0;
+        }
+
+        function saveData() {
+            localStorage.setItem('workData', JSON.stringify(workData));
+            localStorage.setItem('advances', JSON.stringify(advances));
+            localStorage.setItem('dailyWage', dailyWage.toString());
+        }
+
+        // Set default dates
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('workDate').value = today;
+            document.getElementById('advanceDate').value = today;
+        }
+
+        // Render calendar
+        function renderCalendar() {
+            const container = document.getElementById('calendarDays');
+            container.innerHTML = '';
+
+            document.getElementById('monthTitle').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const startingDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+            const totalDays = lastDay.getDate();
+
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() === currentMonth;
+
+            // Day names
+            const dayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+            dayNames.forEach(name => {
+                const div = document.createElement('div');
+                div.className = 'day-name';
+                div.textContent = name;
+                container.appendChild(div);
+            });
+
+            // Empty cells
+            for (let i = 0; i < startingDay; i++) {
+                const div = document.createElement('div');
+                div.className = 'day empty';
+                container.appendChild(div);
+            }
+
+            // Days
+            for (let day = 1; day <= totalDays; day++) {
+                const div = document.createElement('div');
+                div.className = 'day';
+                div.textContent = day;
+
+                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+                if (workData[dateKey]) {
+                    div.classList.add('worked');
+                }
+
+                if (isCurrentMonth && day === today.getDate()) {
+                    div.classList.add('today');
+                }
+
+                const date = new Date(currentYear, currentMonth, day);
+                const dayOfWeek = date.getDay();
+                if (dayOfWeek === 0 || dayOfWeek === 6) {
+                    div.classList.add('weekend');
+                }
+
+                // Check for advance on this day
+                if (advances.some(a => a.date === dateKey)) {
+                    div.classList.add('has-advance');
+                }
+
+                div.onclick = () => toggleWorkDay(dateKey);
+                container.appendChild(div);
+            }
+        }
+
+        // Toggle work day
+        function toggleWorkDay(dateKey) {
+            if (workData[dateKey]) {
+                delete workData[dateKey];
+                showToast('Çalışma günü kaldırıldı');
+            } else {
+                workData[dateKey] = { date: dateKey, timestamp: new Date(dateKey).getTime() };
+                showToast('Çalışma günü eklendi');
+            }
+            saveData();
+            renderCalendar();
+            updateStats();
+            renderAdvances();
+        }
+
+        // Change month
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        }
+
+        // Update stats
+        function updateStats() {
+            // Count worked days in current month
+            let workedDays = 0;
+            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            
+            for (let day = 1; day <= 31; day++) {
+                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                if (workData[dateKey]) {
+                    workedDays++;
+                }
+            }
+
+            // Calculate totals
+            const totalEarnings = workedDays * dailyWage;
+            const totalAdvanceAmount = advances
+                .filter(a => a.date.startsWith(monthKey))
+                .reduce((sum, a) => sum + a.amount, 0);
+            const netEarnings = totalEarnings - totalAdvanceAmount;
+
+            // Update UI
+            document.getElementById('workedDays').textContent = workedDays;
+            document.getElementById('totalEarnings').textContent = formatCurrency(totalEarnings);
+            document.getElementById('totalAdvances').textContent = formatCurrency(totalAdvanceAmount);
+            
+            const netEl = document.getElementById('netEarnings');
+            netEl.textContent = formatCurrency(netEarnings);
+            netEl.classList.toggle('negative', netEarnings < 0);
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return '₺' + amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        // Render advances
+        function renderAdvances() {
+            const container = document.getElementById('advancesList');
+            const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            
+            const monthAdvances = advances
+                .filter(a => a.date.startsWith(monthKey))
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (monthAdvances.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+                        <p>Bu ay henüz avans yok</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = monthAdvances.map((a, index) => {
+                const realIndex = advances.findIndex(x => x.id === a.id);
+                return `
+                    <div class="advance-item">
+                        <div class="advance-icon">
+                            <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+                        </div>
+                        <div class="advance-info">
+                            <div class="advance-desc">${a.desc || 'Avans'}</div>
+                            <div class="advance-date">${formatDate(a.date)}</div>
+                        </div>
+                        <div class="advance-amount">-${formatCurrency(a.amount)}</div>
+                        <button class="delete-btn" onclick="deleteAdvance(${realIndex})">
+                            <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Format date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+        }
+
+        // Add work day
+        function addWorkDay(e) {
+            e.preventDefault();
+            const date = document.getElementById('workDate').value;
+            const note = document.getElementById('workNote').value;
+            
+            if (workData[date]) {
+                showToast('Bu tarih zaten işaretli!');
+                return;
+            }
+
+            workData[date] = { date, note, timestamp: new Date(date).getTime() };
+            saveData();
+            closeModal('workModal');
+            renderCalendar();
+            updateStats();
+            renderAdvances();
+            showToast('Çalışma günü eklendi');
+            e.target.reset();
+            setDefaultDates();
+        }
+
+        // Add advance
+        function addAdvance(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('advanceAmount').value);
+            const date = document.getElementById('advanceDate').value;
+            const desc = document.getElementById('advanceDesc').value;
+            
+            advances.push({
+                id: Date.now(),
+                amount,
+                date,
+                desc,
+                timestamp: new Date(date).getTime()
+            });
+            
+            saveData();
+            closeModal('advanceModal');
+            updateStats();
+            renderAdvances();
+            renderCalendar();
+            showToast(`${formatCurrency(amount)} avans eklendi`);
+            e.target.reset();
+            setDefaultDates();
+        }
+
+        // Delete advance
+        function deleteAdvance(index) {
+            if (confirm('Bu avansı silmek istediğinizden emin misiniz?')) {
+                advances.splice(index, 1);
+                saveData();
+                updateStats();
+                renderAdvances();
+                renderCalendar();
+                showToast('Avans silindi');
+            }
+        }
+
+        // Save daily wage
+        function saveDailyWage() {
+            const input = document.getElementById('dailyWageInput');
+            dailyWage = parseFloat(input.value) || 0;
+            localStorage.setItem('dailyWage', dailyWage.toString());
+            updateStats();
+            showToast(`Yevmiye ${formatCurrency(dailyWage)} olarak ayarlandı`);
+        }
+
+        // Modal functions
+        function showWorkModal() {
+            setDefaultDates();
+            document.getElementById('workNote').value = '';
+            openModal('workModal');
+        }
+
+        function showAdvanceModal() {
+            setDefaultDates();
+            document.getElementById('advanceAmount').value = '';
+            document.getElementById('advanceDesc').value = '';
+            openModal('advanceModal');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            closeFabMenu();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // FAB menu
+        function toggleFabMenu() {
+            const menu = document.getElementById('fabMenu');
+            menu.classList.toggle('active');
+        }
+
+        function closeFabMenu() {
+            document.getElementById('fabMenu').classList.remove('active');
+        }
+
+        // Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Close FAB menu when clicking outside
+        document.addEventListener('click', (e) => {
+            const fabContainer = document.querySelector('.fab-container');
+            if (!fabContainer.contains(e.target)) {
+                closeFabMenu();
+            }
+        });
+    </script>
+</body>
+</html>
